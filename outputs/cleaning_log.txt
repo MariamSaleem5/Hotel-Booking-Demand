@@ -1,26 +1,84 @@
 HOTEL BOOKINGS DATA CLEANING LOG
 =================================
-Raw file: data/raw/hotel_bookings.csv
-Cleaned file: data/cleaned/hotel_bookings_clean.csv
 Rows and columns before: 119,390 x 32
-Missing values before: 129,425
+Data types before cleaning:
+hotel                                 str
+is_canceled                         int64
+lead_time                           int64
+arrival_date_year                   int64
+arrival_date_month                    str
+arrival_date_week_number            int64
+arrival_date_day_of_month           int64
+stays_in_weekend_nights             int64
+stays_in_week_nights                int64
+adults                              int64
+children                          float64
+babies                              int64
+meal                                  str
+country                               str
+market_segment                        str
+distribution_channel                  str
+is_repeated_guest                   int64
+previous_cancellations              int64
+previous_bookings_not_canceled      int64
+reserved_room_type                    str
+assigned_room_type                    str
+booking_changes                     int64
+deposit_type                          str
+agent                             float64
+company                           float64
+days_in_waiting_list                int64
+customer_type                         str
+adr                               float64
+required_car_parking_spaces         int64
+total_of_special_requests           int64
+reservation_status                    str
+reservation_status_date               str
 Missing values by column before:
 children         4
 country        488
 agent        16340
 company     112593
-Exact duplicate rows detected and removed: 31,994
+Exact duplicate rows removed: 31,994
 Rows after duplicate removal: 87,396
-Missing children values filled with 0: 4
-Missing country values filled with Unknown: 488
-Missing agent values filled with 0: 16,340
-Missing company values filled with 0: 112,593
-Undefined meal values changed to SC: 1,169
+Undefined meal values changed to SC: 492
 Undefined market_segment values changed to Unknown: 2
 Undefined distribution_channel values changed to Unknown: 5
 Rows with zero guests removed: 166
 Rows with ADR below 0 or above 1,000 removed: 2
-ADR threshold note: values outside this broad sanity range were excluded; the raw file is retained unchanged for verification.
 Rows and columns after cleaning: 87,228 x 32
+Data types after cleaning:
+hotel                                        str
+is_canceled                                int64
+lead_time                                  int64
+arrival_date_year                          int64
+arrival_date_month                           str
+arrival_date_week_number                   int64
+arrival_date_day_of_month                  int64
+stays_in_weekend_nights                    int64
+stays_in_week_nights                       int64
+adults                                     int64
+children                                   int64
+babies                                     int64
+meal                                         str
+country                                      str
+market_segment                               str
+distribution_channel                         str
+is_repeated_guest                          int64
+previous_cancellations                     int64
+previous_bookings_not_canceled             int64
+reserved_room_type                           str
+assigned_room_type                           str
+booking_changes                            int64
+deposit_type                                 str
+agent                                      int64
+company                                    int64
+days_in_waiting_list                       int64
+customer_type                                str
+adr                                      float64
+required_car_parking_spaces                int64
+total_of_special_requests                  int64
+reservation_status                           str
+reservation_status_date           datetime64[us]
 Missing values after: 0
 Duplicate rows after: 0

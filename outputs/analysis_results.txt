@@ -1,21 +1,20 @@
 HOTEL BOOKINGS DATA ANALYSIS
 =============================
 Cleaned records analyzed: 87,228
-NUMPY STATISTICS
 ADR mean: 106.46
 ADR median: 98.20
 ADR standard deviation: 51.88
 Average stay length (nights): 3.63
-Estimated room value for non-canceled bookings (ADR x nights; approximate): 22,967,611.95
+Estimated room value, non-canceled (ADR x nights): 22,967,611.95
 Overall cancellation rate: 27.5%
 
-PANDAS QUESTION 1: CANCELLATION RATE BY HOTEL (%)
+Q1: CANCELLATION RATE BY HOTEL (%)
               bookings  cancellation_rate
 hotel                                    
 City Hotel       53273              30.10
 Resort Hotel     33955              23.48
 
-PANDAS QUESTION 2: CANCELLATION RATE BY LEAD-TIME GROUP (%)
+Q2: CANCELLATION RATE BY LEAD-TIME GROUP (%)
             bookings  cancellation_rate
 lead_group                             
 0-7            18203               8.42
@@ -24,7 +23,7 @@ lead_group
 91-180         18224              35.01
 181+           11756              39.74
 
-PANDAS QUESTION 3: AVERAGE ADR BY MONTH AND HOTEL (COMPLETED STAYS)
+Q3: AVERAGE ADR BY MONTH AND HOTEL (NON-CANCELED)
 hotel               City Hotel  Resort Hotel
 arrival_date_month                          
 January                  83.38         48.60
@@ -41,7 +40,8 @@ November                 88.27         48.96
 December                 90.77         64.07
 
 INTERPRETATION
-- Compare the cancellation percentages to identify which hotel type has the higher rate.
-- Check whether cancellation rates rise across longer lead-time groups; this is an association, not proof of causation.
-- Monthly ADR values show seasonal price differences and are calculated only for non-canceled bookings.
-- Estimated booking value is an approximation (ADR multiplied by nights), not audited revenue.
+- City Hotel has the higher cancellation rate (30.1% vs 23.5%).
+- Cancellation rises with every longer lead-time group (8.4% to 39.7%). This is an association, not causation.
+- City Hotel: ADR peaks in May (124.83) and is lowest in January (83.38).
+- Resort Hotel: ADR peaks in August (182.10) and is lowest in January (48.60).
+- Booking value is an approximation, not audited revenue.
