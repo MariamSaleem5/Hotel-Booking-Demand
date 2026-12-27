@@ -1,0 +1,47 @@
+HOTEL BOOKINGS DATA ANALYSIS
+=============================
+Cleaned records analyzed: 87,228
+NUMPY STATISTICS
+ADR mean: 106.46
+ADR median: 98.20
+ADR standard deviation: 51.88
+Average stay length (nights): 3.63
+Estimated room value for non-canceled bookings (ADR x nights; approximate): 22,967,611.95
+Overall cancellation rate: 27.5%
+
+PANDAS QUESTION 1: CANCELLATION RATE BY HOTEL (%)
+              bookings  cancellation_rate
+hotel                                    
+City Hotel       53273              30.10
+Resort Hotel     33955              23.48
+
+PANDAS QUESTION 2: CANCELLATION RATE BY LEAD-TIME GROUP (%)
+            bookings  cancellation_rate
+lead_group                             
+0-7            18203               8.42
+8-30           16326              25.39
+31-90          22719              32.04
+91-180         18224              35.01
+181+           11756              39.74
+
+PANDAS QUESTION 3: AVERAGE ADR BY MONTH AND HOTEL (COMPLETED STAYS)
+hotel               City Hotel  Resort Hotel
+arrival_date_month                          
+January                  83.38         48.60
+February                 88.21         53.62
+March                    91.31         57.14
+April                   114.25         76.84
+May                     124.83         77.73
+June                    120.67        109.03
+July                    120.07        150.91
+August                  122.83        182.10
+September               116.97         98.86
+October                 105.52         62.63
+November                 88.27         48.96
+December                 90.77         64.07
+
+INTERPRETATION
+- Compare the cancellation percentages to identify which hotel type has the higher rate.
+- Check whether cancellation rates rise across longer lead-time groups; this is an association, not proof of causation.
+- Monthly ADR values show seasonal price differences and are calculated only for non-canceled bookings.
+- Estimated booking value is an approximation (ADR multiplied by nights), not audited revenue.
