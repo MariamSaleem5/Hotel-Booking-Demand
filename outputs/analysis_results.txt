@@ -1,29 +1,28 @@
-HOTEL BOOKINGS DATA ANALYSIS
-=============================
-Cleaned records analyzed: 87,228
-ADR mean: 106.46
-ADR median: 98.20
-ADR standard deviation: 51.88
-Average stay length (nights): 3.63
-Estimated room value, non-canceled (ADR x nights): 22,967,611.95
-Overall cancellation rate: 27.5%
+HOTEL BOOKINGS ANALYSIS
+=======================
 
-Q1: CANCELLATION RATE BY HOTEL (%)
-              bookings  cancellation_rate
-hotel                                    
-City Hotel       53273              30.10
-Resort Hotel     33955              23.48
+BASIC STATISTICS
+Average ADR: 106.52
+Median ADR: 98.20
+ADR standard deviation: 54.89
+Average stay: 3.63 nights
+Estimated booking value: 22967611.95
+Overall cancellation rate: 27.52%
 
-Q2: CANCELLATION RATE BY LEAD-TIME GROUP (%)
-            bookings  cancellation_rate
-lead_group                             
-0-7            18203               8.42
-8-30           16326              25.39
-31-90          22719              32.04
-91-180         18224              35.01
-181+           11756              39.74
+Q1: CANCELLATION RATE BY HOTEL
+hotel
+City Hotel      30.10
+Resort Hotel    23.48
 
-Q3: AVERAGE ADR BY MONTH AND HOTEL (NON-CANCELED)
+Q2: CANCELLATION RATE BY LEAD TIME
+lead_group
+0-7        8.42
+8-30      25.39
+31-90     32.04
+91-180    35.01
+181+      39.74
+
+Q3: AVERAGE ADR BY MONTH AND HOTEL
 hotel               City Hotel  Resort Hotel
 arrival_date_month                          
 January                  83.38         48.60
@@ -40,8 +39,10 @@ November                 88.27         48.96
 December                 90.77         64.07
 
 INTERPRETATION
-- City Hotel has the higher cancellation rate (30.1% vs 23.5%).
-- Cancellation rises with every longer lead-time group (8.4% to 39.7%). This is an association, not causation.
-- City Hotel: ADR peaks in May (124.83) and is lowest in January (83.38).
-- Resort Hotel: ADR peaks in August (182.10) and is lowest in January (48.60).
-- Booking value is an approximation, not audited revenue.
+- City Hotel has the highest cancellation rate.
+- Resort Hotel has the lowest cancellation rate.
+- Cancellation rate increases with lead time.
+- City Hotel: Highest average ADR is in May.
+- Resort Hotel: Highest average ADR is in August.
+- Booking value is an estimate, not actual revenue.
+- These results show associations, not causation.

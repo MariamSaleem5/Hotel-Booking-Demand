@@ -1,7 +1,8 @@
-HOTEL BOOKINGS DATA CLEANING LOG
-=================================
-Rows and columns before: 119,390 x 32
-Data types before cleaning:
+DATA INSPECTION
+----------------
+Dataset shape: (119390, 32)
+
+Data types:
 hotel                                 str
 is_canceled                         int64
 lead_time                           int64
@@ -34,51 +35,58 @@ required_car_parking_spaces         int64
 total_of_special_requests           int64
 reservation_status                    str
 reservation_status_date               str
-Missing values by column before:
-children         4
-country        488
-agent        16340
-company     112593
-Exact duplicate rows removed: 31,994
-Rows after duplicate removal: 87,396
-Undefined meal values changed to SC: 492
-Undefined market_segment values changed to Unknown: 2
-Undefined distribution_channel values changed to Unknown: 5
-Rows with zero guests removed: 166
-Rows with ADR below 0 or above 1,000 removed: 2
-Rows and columns after cleaning: 87,228 x 32
-Data types after cleaning:
-hotel                                        str
-is_canceled                                int64
-lead_time                                  int64
-arrival_date_year                          int64
-arrival_date_month                           str
-arrival_date_week_number                   int64
-arrival_date_day_of_month                  int64
-stays_in_weekend_nights                    int64
-stays_in_week_nights                       int64
-adults                                     int64
-children                                   int64
-babies                                     int64
-meal                                         str
-country                                      str
-market_segment                               str
-distribution_channel                         str
-is_repeated_guest                          int64
-previous_cancellations                     int64
-previous_bookings_not_canceled             int64
-reserved_room_type                           str
-assigned_room_type                           str
-booking_changes                            int64
-deposit_type                                 str
-agent                                      int64
-company                                    int64
-days_in_waiting_list                       int64
-customer_type                                str
-adr                                      float64
-required_car_parking_spaces                int64
-total_of_special_requests                  int64
-reservation_status                           str
-reservation_status_date           datetime64[us]
-Missing values after: 0
-Duplicate rows after: 0
+
+Missing values:
+hotel                                  0
+is_canceled                            0
+lead_time                              0
+arrival_date_year                      0
+arrival_date_month                     0
+arrival_date_week_number               0
+arrival_date_day_of_month              0
+stays_in_weekend_nights                0
+stays_in_week_nights                   0
+adults                                 0
+children                               4
+babies                                 0
+meal                                   0
+country                              488
+market_segment                         0
+distribution_channel                   0
+is_repeated_guest                      0
+previous_cancellations                 0
+previous_bookings_not_canceled         0
+reserved_room_type                     0
+assigned_room_type                     0
+booking_changes                        0
+deposit_type                           0
+agent                              16340
+company                           112593
+days_in_waiting_list                   0
+customer_type                          0
+adr                                    0
+required_car_parking_spaces            0
+total_of_special_requests              0
+reservation_status                     0
+reservation_status_date                0
+
+Total duplicate rows: 31994
+
+Inconsistent values:
+meal: 1169
+market_segment: 2
+distribution_channel: 5
+
+DATA CLEANING
+-------------
+Duplicates removed: 31994
+meal values replaced: 492
+market_segment values replaced: 2
+distribution_channel values replaced: 5
+Invalid rows removed: 167
+
+Original rows: 119390
+Cleaned rows: 87229
+Rows removed: 32161
+Missing values after cleaning: 0
+Duplicates after cleaning: 0

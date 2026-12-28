@@ -1,184 +1,313 @@
-"""Clean and analyze the hotel-booking dataset in one script.
+                                    #HOTEL BOOKING DEMAND#
 
-Run from anywhere:  python hotel_analysis.py
-The raw CSV is never modified.
-"""
 from pathlib import Path
-
 import numpy as np
 import pandas as pd
 
+
+# File paths
 BASE_DIR = Path(__file__).resolve().parent
+
 RAW_FILE = BASE_DIR / "data" / "raw" / "hotel_bookings.csv"
 CLEAN_FILE = BASE_DIR / "data" / "cleaned" / "hotel_bookings_clean.csv"
 LOG_FILE = BASE_DIR / "outputs" / "cleaning_log.txt"
 RESULT_FILE = BASE_DIR / "outputs" / "analysis_results.txt"
 
-MONTHS = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
+months = [
+    "January", "February", "March", "April",
+    "May", "June", "July", "August",
+    "September", "October", "November", "December"
 ]
 
 
-def save_report(path: Path, lines: list[str]) -> None:
-    """Write a text report and print it."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = "\n".join(lines)
-    path.write_text(text + "\n", encoding="utf-8")
-    print(text, end="\n\n")
+# 1. Data Inspection
+def inspect_data(df):
 
-# ---------------------------------------------------------------- 1) CLEANING
-def clean_data(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
-    """Return the cleaned data and a before/after log."""
-    rows_before, cols_before = df.shape
-    missing = df.isna().sum()
-    missing = missing[missing > 0]
+    report = []
 
-    dtypes_before = df.dtypes
+    report.append("DATA INSPECTION")
+    report.append("----------------")
 
-    # Exact duplicates (the dataset has no booking ID).
-    duplicate_count = int(df.duplicated().sum())
-    df = df.drop_duplicates().copy()
-    rows_deduplicated = len(df)
+    report.append(f"Dataset shape: {df.shape}")
+    report.append("\nData types:")
+    report.append(df.dtypes.to_string())
 
-    # Missing values: 0 = no children/agent/company, Unknown = no country.
-    df["country"] = df["country"].fillna("Unknown")
-    for column in ["children", "agent", "company"]:
-        df[column] = df[column].fillna(0).astype("int64")
+    report.append("\nMissing values:")
+    report.append(df.isnull().sum().to_string())
 
-    # "Undefined" categories.
-    undefined = {}
-    for column, new_value in [
-        ("meal", "SC"),
-        ("market_segment", "Unknown"),
-        ("distribution_channel", "Unknown"),
-    ]:
-        # Counted after deduplication: these are the rows actually changed.
-        undefined[column] = (int(df[column].eq("Undefined").sum()), new_value)
-        df[column] = df[column].replace("Undefined", new_value)
-
-    df["reservation_status_date"] = pd.to_datetime(
-        df["reservation_status_date"], errors="coerce"
+    report.append(
+        f"\nTotal duplicate rows: {df.duplicated().sum()}"
     )
 
-    # Invalid records.
-    zero_guest = (df["adults"] + df["children"] + df["babies"]) == 0
-    invalid_adr = (df["adr"] < 0) | (df["adr"] > 1000)
-    df = df.loc[~(zero_guest | invalid_adr)].copy()
+    report.append("\nInconsistent values:")
 
-    log = [
-        "HOTEL BOOKINGS DATA CLEANING LOG",
-        "=================================",
-        f"Rows and columns before: {rows_before:,} x {cols_before}",
-        "Data types before cleaning:",
-        dtypes_before.to_string(),
-        "Missing values by column before:",
-        missing.to_string() if not missing.empty else "None",
-        f"Exact duplicate rows removed: {duplicate_count:,}",
-        f"Rows after duplicate removal: {rows_deduplicated:,}",
-        *[
-            f"Undefined {column} values changed to {new}: {count:,}"
-            for column, (count, new) in undefined.items()
-        ],
-        f"Rows with zero guests removed: {int(zero_guest.sum()):,}",
-        f"Rows with ADR below 0 or above 1,000 removed: {int(invalid_adr.sum()):,}",
-        f"Rows and columns after cleaning: {df.shape[0]:,} x {df.shape[1]}",
-        "Data types after cleaning:",
-        df.dtypes.to_string(),
-        f"Missing values after: {int(df.isna().sum().sum()):,}",
-        f"Duplicate rows after: {int(df.duplicated().sum()):,}",
-    ]
+    for column in [
+        "meal", "market_segment", "distribution_channel"
+    ]:
+        count = df[column].eq("Undefined").sum()
+        report.append(f"{column}: {count}")
+
+    return report
+
+
+# 2. Data Cleaning
+def clean_data(df):
+
+    log = inspect_data(df)
+
+    log.append("\nDATA CLEANING")
+    log.append("-------------")
+
+    original_rows = len(df)
+
+    # Remove duplicates
+    duplicates = df.duplicated().sum()
+    df = df.drop_duplicates().copy()
+
+    log.append(f"Duplicates removed: {duplicates}")
+
+    # Handle missing values
+    df["country"] = df["country"].fillna("Unknown")
+
+    for column in ["children", "agent", "company"]:
+        df[column] = df[column].fillna(0).astype(int)
+
+    # Replace inconsistent values
+    for column in [
+        "meal", "market_segment", "distribution_channel"
+    ]:
+        count = df[column].eq("Undefined").sum()
+
+        df[column] = df[column].replace(
+            "Undefined", "Unknown"
+        )
+
+        log.append(
+            f"{column} values replaced: {count}"
+        )
+
+    # Convert date column
+    df["reservation_status_date"] = pd.to_datetime(
+        df["reservation_status_date"],
+        errors="coerce"
+    )
+
+    # Remove invalid records
+    zero_guests = (
+        df["adults"] + df["children"] + df["babies"] == 0
+    )
+
+    negative_adr = df["adr"] < 0
+
+    invalid_rows = zero_guests | negative_adr
+
+    log.append(
+        f"Invalid rows removed: {invalid_rows.sum()}"
+    )
+
+    df = df.loc[~invalid_rows].copy()
+
+    # Before and after comparison
+    log.append(f"\nOriginal rows: {original_rows}")
+    log.append(f"Cleaned rows: {len(df)}")
+    log.append(
+        f"Rows removed: {original_rows - len(df)}"
+    )
+
+    log.append(
+        f"Missing values after cleaning: "
+        f"{df.isnull().sum().sum()}"
+    )
+
+    log.append(
+        f"Duplicates after cleaning: "
+        f"{df.duplicated().sum()}"
+    )
+
     return df, log
 
 
-# ---------------------------------------------------------------- 2) ANALYSIS
-def cancellation_table(df: pd.DataFrame, by: str) -> pd.DataFrame:
-    """Bookings and cancellation rate (%) for each group."""
-    table = df.groupby(by, observed=False)["is_canceled"].agg(
-        bookings="count", cancellation_rate="mean"
-    )
-    table["cancellation_rate"] *= 100
-    return table
+# 3. Data Analysis
+def analyze_data(df):
 
+    results = []
 
-def analyze_data(df: pd.DataFrame) -> list[str]:
-    """Return the analysis report."""
-    df = df.copy()  # keep the cleaned data unchanged
+    results.append("HOTEL BOOKINGS ANALYSIS")
+    results.append("=======================")
+
+    # NumPy arrays
+    adr = df["adr"].to_numpy(dtype=float)
 
     nights = (
-        df["stays_in_weekend_nights"] + df["stays_in_week_nights"]
+        df["stays_in_weekend_nights"] +
+        df["stays_in_week_nights"]
     ).to_numpy()
-    adr = df["adr"].to_numpy(dtype=float)
-    not_canceled = df["is_canceled"].to_numpy() == 0
-    booking_value = (adr * nights)[not_canceled].sum()
 
-    by_hotel = cancellation_table(df, "hotel")
+    canceled = df["is_canceled"].to_numpy()
 
+    # NumPy statistics
+    results.append("\nBASIC STATISTICS")
+
+    results.append(
+        f"Average ADR: {np.mean(adr):.2f}"
+    )
+
+    results.append(
+        f"Median ADR: {np.median(adr):.2f}"
+    )
+
+    results.append(
+        f"ADR standard deviation: {np.std(adr):.2f}"
+    )
+
+    results.append(
+        f"Average stay: {np.mean(nights):.2f} nights"
+    )
+
+    # Vectorized calculation
+    booking_values = adr * nights
+
+    completed_bookings = canceled == 0
+
+    total_value = np.sum(
+        booking_values[completed_bookings]
+    )
+
+    results.append(
+        f"Estimated booking value: {total_value:.2f}"
+    )
+
+    # Overall cancellation rate
+    results.append(
+        f"Overall cancellation rate: "
+        f"{np.mean(canceled) * 100:.2f}%"
+    )
+
+    # Q1: Cancellation rate by hotel
+    by_hotel = (
+        df.groupby("hotel")["is_canceled"].mean() * 100
+    )
+
+    results.append("\nQ1: CANCELLATION RATE BY HOTEL")
+    results.append(by_hotel.round(2).to_string())
+
+    # Q2: Cancellation rate by lead time
     df["lead_group"] = pd.cut(
         df["lead_time"],
         bins=[-1, 7, 30, 90, 180, np.inf],
-        labels=["0-7", "8-30", "31-90", "91-180", "181+"],
+        labels=["0-7", "8-30", "31-90", "91-180", "181+"]
     )
-    by_lead = cancellation_table(df, "lead_group")
+
+    by_lead = (
+        df.groupby("lead_group", observed=False)[
+            "is_canceled"
+        ].mean() * 100
+    )
+
+    results.append("\nQ2: CANCELLATION RATE BY LEAD TIME")
+    results.append(by_lead.round(2).to_string())
+
+    # Q3: Average ADR by month and hotel
+    completed = df[df["is_canceled"] == 0]
 
     monthly_adr = (
-        df.loc[not_canceled]
-        .groupby(["arrival_date_month", "hotel"])["adr"]
+        completed.groupby(
+            ["arrival_date_month", "hotel"]
+        )["adr"]
         .mean()
         .unstack()
-        .reindex(MONTHS)
+        .reindex(months)
     )
 
-    rates = by_hotel["cancellation_rate"]
-    lead_rates = by_lead["cancellation_rate"]
-    trend = (
-        "rises with every longer lead-time group"
-        if lead_rates.is_monotonic_increasing
-        else "does not rise steadily with lead time"
+    results.append("\nQ3: AVERAGE ADR BY MONTH AND HOTEL")
+    results.append(monthly_adr.round(2).to_string())
+
+    # Interpretation
+    results.append("\nINTERPRETATION")
+
+    highest_hotel = by_hotel.idxmax()
+    lowest_hotel = by_hotel.idxmin()
+
+    results.append(
+        f"- {highest_hotel} has the highest cancellation rate."
     )
 
-    return [
-        "HOTEL BOOKINGS DATA ANALYSIS",
-        "=============================",
-        f"Cleaned records analyzed: {len(df):,}",
-        f"ADR mean: {np.mean(adr):.2f}",
-        f"ADR median: {np.median(adr):.2f}",
-        f"ADR standard deviation: {np.std(adr):.2f}",
-        f"Average stay length (nights): {np.mean(nights):.2f}",
-        f"Estimated room value, non-canceled (ADR x nights): {booking_value:,.2f}",
-        f"Overall cancellation rate: {df['is_canceled'].mean():.1%}",
-        "\nQ1: CANCELLATION RATE BY HOTEL (%)",
-        by_hotel.round(2).to_string(),
-        "\nQ2: CANCELLATION RATE BY LEAD-TIME GROUP (%)",
-        by_lead.round(2).to_string(),
-        "\nQ3: AVERAGE ADR BY MONTH AND HOTEL (NON-CANCELED)",
-        monthly_adr.round(2).to_string(),
-        "\nINTERPRETATION",
-        f"- {rates.idxmax()} has the higher cancellation rate "
-        f"({rates.max():.1f}% vs {rates.min():.1f}%).",
-        f"- Cancellation {trend} ({lead_rates.iloc[0]:.1f}% to "
-        f"{lead_rates.iloc[-1]:.1f}%). This is an association, not causation.",
-        *[
-            f"- {hotel}: ADR peaks in {monthly_adr[hotel].idxmax()} "
-            f"({monthly_adr[hotel].max():.2f}) and is lowest in "
-            f"{monthly_adr[hotel].idxmin()} ({monthly_adr[hotel].min():.2f})."
-            for hotel in monthly_adr.columns
-        ],
-        "- Booking value is an approximation, not audited revenue.",
-    ]
+    results.append(
+        f"- {lowest_hotel} has the lowest cancellation rate."
+    )
 
-# ---------------------------------------------------------------------- MAIN
-def main() -> None:
+    lead_rates = by_lead.dropna()
+
+    if len(lead_rates) > 1:
+
+        if lead_rates.is_monotonic_increasing:
+            results.append(
+                "- Cancellation rate increases with lead time."
+            )
+        else:
+            results.append(
+                "- Cancellation rate does not increase steadily "
+                "with lead time."
+            )
+
+    for hotel in monthly_adr.columns:
+
+        hotel_adr = monthly_adr[hotel].dropna()
+
+        if not hotel_adr.empty:
+
+            results.append(
+                f"- {hotel}: Highest average ADR is in "
+                f"{hotel_adr.idxmax()}."
+            )
+
+    results.append(
+        "- Booking value is an estimate, not actual revenue."
+    )
+
+    results.append(
+        "- These results show associations, not causation."
+    )
+
+    return results
+
+# 4. Main Program
+def main():
+
     if not RAW_FILE.exists():
-        raise FileNotFoundError(f"Raw dataset not found: {RAW_FILE}")
+        print("Dataset not found!")
+        return
 
-    df, log = clean_data(pd.read_csv(RAW_FILE))
+    # Load dataset
+    df = pd.read_csv(RAW_FILE)
 
+    # Clean dataset
+    clean_df, cleaning_log = clean_data(df)
+
+    # Save cleaned dataset
     CLEAN_FILE.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(CLEAN_FILE, index=False)
+    clean_df.to_csv(CLEAN_FILE, index=False)
 
-    save_report(LOG_FILE, log)
-    save_report(RESULT_FILE, analyze_data(df))
+    # Analyze dataset
+    analysis_results = analyze_data(clean_df)
+
+    # Save cleaning report
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(LOG_FILE, "w", encoding="utf-8") as file:
+        file.write("\n".join(cleaning_log))
+
+    # Save analysis results
+    with open(RESULT_FILE, "w", encoding="utf-8") as file:
+        file.write("\n".join(analysis_results))
+
+    print("Data cleaning completed!")
+    print("\nCLEANING REPORT:")
+    print("\n".join(cleaning_log))
+    print("Data analysis completed!")
+    print("\nANALYSIS RESULTS:")
+    print("\n".join(analysis_results))
+    print("All results have been saved.")
 
 
 if __name__ == "__main__":
